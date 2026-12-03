@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Fizyka Barw, Światło i Optyka — Estetyka Mondriana</title>
+
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+
+    <style>
+        :root {
+            --m-blue: #003DA5;
+            --m-red: #D62828;
+            --m-yellow: #F7B801;
+            --m-green: #15803D;
+            --m-black: #141414;
+            --m-bg: #F7F5EE;
+            --m-surface: #FFFFFF;
+            --m-muted: #4A4A4A;
+            --b-heavy: 4px solid var(--m-black);
+            --b-med: 3px solid var(--m-black);
+            --b-thin: 2px solid var(--m-black);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--m-bg);
+            color: var(--m-black);
+            font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+            line-height: 1.6;
+        }
+
+        .topbar {
+            background-color: var(--m-surface);
+            border-bottom: var(--b-heavy);
+            display: grid;
+            grid-template-columns: 28px 1fr auto;
+            align-items: stretch;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-red {
+            background-color: var(--m-red);
+            border-right: var(--b-med);
+        }
+
+        .topbar-title {
+            padding: 14px 20px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .topbar-score {
+            border-left: var(--b-med);
+            background-color: var(--m-yellow);
+            padding: 0 20px;
+            font-weight: 900;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 28px 18px 56px;
+        }
+
+        .hero {
+            background-color: var(--m-surface);
+            border: var(--b-heavy);
+            box-shadow: 9px 9px 0 var(--m-black);
+            display: grid;
+            grid-template-columns: 1fr 120px;
+            margin-bottom: 28px;
+        }
+
+        .hero-main {
+            padding: 28px 26px;
+            border-right: var(--b-heavy);
+        }
+
+        .tag {
+            display: inline-block;
+            background-color: var(--m-blue);
+            color: #FFFFFF;
+            border: var(--b-thin);
+            padding: 3px 10px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            margin: 0 0 10px;
+            font-size: clamp(1.6rem, 3vw, 2.25rem);
+            line-height: 1.15;
+            font-weight: 900;
+        }
+
+        .hero p {
+            margin: 0;
+            color: #2A2A2A;
+        }
+
+        .hero-blocks {
+            display: grid;
+            grid-template-rows: 1fr 1fr 1fr;
+        }
+
+        .hb-yellow { background-color: var(--m-yellow); border-bottom: var(--b-heavy); }
+        .hb-red { background-color: var(--m-red); border-bottom: var(--b-heavy); }
+        .hb-blue { background-color: var(--m-blue); }
+
+        .progress-panel {
+            background-color: var(--m-surface);
+            border: var(--b-heavy);
+            box-shadow: 6px 6px 0 var(--m-black);
+            padding: 16px 20px;
+            margin-bottom: 26px;
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .progress-track {
+            height: 20px;
+            border: var(--b-med);
+            background-color: var(--m-bg);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background-color: var(--m-blue);
+            transition: width 0.25s ease;
+        }
+
+        .question-card {
+            background-color: var(--m-surface);
+            border: var(--b-heavy);
+            box-shadow: 7px 7px 0 var(--m-black);
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+
+        .q-header {
+            display: grid;
+            grid-template-columns: 14px 1fr auto;
+            border-bottom: var(--b-med);
+            background-color: var(--m-bg);
+        }
+
+        .q-accent-blue { background-color: var(--m-blue); border-right: var(--b-thin); }
+        .q-accent-red { background-color: var(--m-red); border-right: var(--b-thin); }
+        .q-accent-yellow { background-color: var(--m-yellow); border-right: var(--b-thin); }
+
+        .q-num {
+            padding: 10px 16px;
+            font-weight: 900;
+            font-size: 0.92rem;
+        }
+
+        .q-type {
+            padding: 10px 16px;
+            border-left: var(--b-thin);
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background-color: var(--m-surface);
+        }
+
+        .q-body {
+            padding: 20px 22px;
+        }
+
+        .q-text {
+            margin: 0 0 16px;
+            font-size: 1.06rem;
+            font-weight: 700;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border: var(--b-thin);
+            background-color: var(--m-bg);
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.14s ease, transform 0.08s ease;
+        }
+
+        .option-item:hover {
+            background-color: #EFECE2;
+        }
+
+        .option-item input {
+            accent-color: var(--m-blue);
+            transform: scale(1.2);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .numeric-box {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .numeric-input {
+            border: var(--b-med);
+            background-color: var(--m-bg);
+            padding: 10px 14px;
+            font-size: 1rem;
+            font-weight: 800;
+            width: 170px;
+            color: var(--m-black);
+        }
+
+        .numeric-unit {
+            font-weight: 800;
+            color: var(--m-muted);
+        }
+
+        .q-actions {
+            margin-top: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn {
+            border: var(--b-med);
+            padding: 11px 18px;
+            font-weight: 900;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            background-color: var(--m-surface);
+            color: var(--m-black);
+            transition: transform 0.08s ease, box-shadow 0.12s ease;
+        }
+
+        .btn:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 4px 4px 0 var(--m-black);
+        }
+
+        .btn-blue {
+            background-color: var(--m-blue);
+            color: #FFFFFF;
+        }
+
+        .btn-yellow {
+            background-color: var(--m-yellow);
+            color: var(--m-black);
+        }
+
+        .btn-red {
+            background-color: var(--m-red);
+            color: #FFFFFF;
+        }
+
+        .feedback {
+            margin-top: 14px;
+            padding: 14px 16px;
+            border: var(--b-med);
+            display: none;
+            font-size: 0.95rem;
+        }
+
+        .feedback.visible {
+            display: block;
+        }
+
+        .feedback.correct {
+            background-color: #ECFDF3;
+            border-left: 8px solid var(--m-green);
+        }
+
+        .feedback.wrong {
+            background-color: #FEF2F2;
+            border-left: 8px solid var(--m-red);
+        }
+
+        .feedback-status {
+            font-weight: 900;
+            text-transform: uppercase;
+            font-size: 0.84rem;
+            letter-spacing: 0.04em;
+            margin-bottom: 6px;
+        }
+
+        .summary-panel {
+            background-color: var(--m-surface);
+            border: var(--b-heavy);
+            box-shadow: 9px 9px 0 var(--m-black);
+            padding: 24px;
+            margin-top: 30px;
+        }
+
+        .summary-panel h2 {
+            margin: 0 0 10px;
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+
+        .summary-score {
+            font-size: 1.25rem;
+            font-weight: 900;
+            margin: 12px 0 18px;
+            padding: 12px 16px;
+            background-color: var(--m-yellow);
+            border: var(--b-med);
+            display: inline-block;
+            font-variant-numeric: tabular-nums;
+        }
+
+        footer {
+            border-top: var(--b-heavy);
+            background-color: var(--m-surface);
+            display: grid;
+            grid-template-columns: 28px 1fr 120px;
+        }
+
+        .ft-yellow { background-color: var(--m-yellow); border-right: var(--b-med); }
+        .ft-text { padding: 16px 20px; font-size: 0.88rem; color: var(--m-muted); }
+        .ft-blue {
+            background-color: var(--m-blue);
+            border-left: var(--b-med);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 720px) {
+            .topbar { grid-template-columns: 18px 1fr; }
+            .topbar-score { grid-column: 1 / -1; border-left: none; border-top: var(--b-med); padding: 10px 16px; }
+            .hero { grid-template-columns: 1fr; }
+            .hero-main { border-right: none; border-bottom: var(--b-heavy); }
+            .hero-blocks { grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 26px; }
+            .hb-yellow, .hb-red { border-bottom: none; border-right: var(--b-heavy); }
+            footer { grid-template-columns: 18px 1fr; }
+            .ft-blue { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="topbar-red" aria-hidden="true"></div>
+        <div class="topbar-title">Optyka &amp; Barwy — Quiz Fizyczny</div>
+        <div class="topbar-score" id="topScore">Wynik: 0 / 12</div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div class="hero-main">
+                <span class="tag">Zadanie 6 • Interaktywny test</span>
+                <h1>Sprawdź, skąd biorą się kolory, rozpraszanie i barwy strukturalne</h1>
+                <p>
+                    12 pytań o różnej formie (jednokrotny wybór, wielokrotny wybór, prawda/fałsz oraz wartość liczbowa). Każde pytanie możesz sprawdzić od razu lub ocenić cały test naraz, a po odpowiedzi zobaczysz wyjaśnienie fizyczne.
+                </p>
+            </div>
+            <div class="hero-blocks" aria-hidden="true">
+                <div class="hb-yellow"></div>
+                <div class="hb-red"></div>
+                <div class="hb-blue"></div>
+            </div>
+        </section>
+
+        <section class="progress-panel" aria-label="Postęp w quizie">
+            <div class="progress-meta">
+                <span id="answeredCount">Sprawdzono: 0 z 12 pytań</span>
+                <span id="percentScore">Skuteczność: 0%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </section>
+
+        <div id="quizContainer"></div>
+
+        <section class="summary-panel" id="summaryPanel">
+            <h2>Podsumowanie testu</h2>
+            <p id="summaryText">Odpowiedz na pytania powyżej i kliknij „Sprawdź wszystkie odpowiedzi”, aby zobaczyć pełny wynik.</p>
+            <div class="summary-score" id="summaryBadge">Aktualny wynik: 0 / 12 (0%)</div>
+            <div class="q-actions">
+                <button type="button" class="btn btn-blue" id="checkAllBtn">Sprawdź wszystkie odpowiedzi</button>
+                <button type="button" class="btn btn-yellow" id="resetQuizBtn">Rozpocznij test od nowa</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="ft-yellow" aria-hidden="true"></div>
+        <div class="ft-text">
+            <strong>Fizyka Barw i Optyka Światła</strong> — quiz oparty na materiałach z optyki falowej, atmosferycznej i fizjologii widzenia.
+        </div>
+        <div class="ft-blue">Quiz • 12 pytań</div>
+    </footer>
+
+    <script>
+        const QUESTIONS = [
+            {
+                id: 1,
+                type: "single",
+                typeLabel: "Jednokrotny wybór",
+                accent: "blue",
+                question: "Jaki jest przybliżony zakres długości fali $\\lambda$ światła widzialnego dla człowieka?",
+                options: [
+                    "10 nm – 100 nm",
+                    "380 nm – 780 nm",
+                    "800 nm – 2500 nm",
+                    "1 mm – 10 cm"
+                ],
+                correct: 1,
+                explanation: "Światło widzialne obejmuje wąskie pasmo fal elektromagnetycznych od ok. 380 nm (fiolet) do ok. 780 nm (głęboka czerwień)."
+            },
+            {
+                id: 2,
+                type: "single",
+                typeLabel: "Jednokrotny wybór",
+                accent: "yellow",
+                question: "Które fotony mają większą energię $E = \\frac{hc}{\\lambda}$: fioletowe ($\\approx 400\\text{ nm}$) czy czerwone ($\\approx 700\\text{ nm}$)?",
+                options: [
+                    "Fotony fioletowe — mają krótszą długość fali",
+                    "Fotony czerwone — mają dłuższą długość fali",
+                    "Oba rodzaje mają identyczną energię",
+                    "Energia fotonu nie zależy od długości fali"
+                ],
+                correct: 0,
+                explanation: "Energia pojedynczego fotonu jest odwrotnie proporcjonalna do długości fali ($E = hc/\\lambda$), więc krótsze fale fioletowe niosą większą energię niż fale czerwone."
+            },
+            {
+                id: 3,
+                type: "tf",
+                typeLabel: "Prawda / Fałsz",
+                accent: "red",
+                question: "Prawda czy fałsz: Zielony liść odbija światło zielone, ponieważ chlorofil wchłania je najefektywniej do fotosyntezy.",
+                options: [
+                    "Prawda",
+                    "Fałsz"
+                ],
+                correct: 1,
+                explanation: "Fałsz. Chlorofil pochłania głównie światło niebieskie i czerwone, a światło zielone jest w dużej mierze odbijane/przepuszczane — dlatego liście widzimy jako zielone."
+            },
+            {
+                id: 4,
+                type: "multiple",
+                typeLabel: "Wielokrotny wybór",
+                accent: "blue",
+                question: "Które stwierdzenia poprawnie opisują rozpraszanie światła w atmosferze? (Wybierz wszystkie prawdziwe)",
+                options: [
+                    "Rozpraszanie Rayleigha silniej rozprasza fale krótkie (niebieskie) niż długie (czerwone).",
+                    "Gdy Słońce jest nisko nad horyzontem, światło pokonuje dłuższą drogę optyczną w atmosferze.",
+                    "Rozpraszanie Mie na dużych kropelkach wody w chmurach jest silnie zależne od koloru jak $\\lambda^{-4}$.",
+                    "Przy zachodzie Słońca błękit jest silniej rozpraszany po drodze, a do obserwatora dociera więcej czerwieni i pomarańczu."
+                ],
+                correct: [0, 1, 3],
+                explanation: "Rozpraszanie Rayleigha rośnie gwałtownie dla mniejszych $\\lambda$, nisko położone Słońce ma dłuższą drogę optyczną (co sprzyja czerwieni), natomiast rozpraszanie Mie na dużych kropelkach jest słabo zależne od długości fali, dając biel chmur."
+            },
+            {
+                id: 5,
+                type: "numeric",
+                typeLabel: "Wartość liczbowa",
+                accent: "yellow",
+                question: "W próżni prędkość światła wynosi w przybliżeniu $3{,}0 \\cdot 10^8\\text{ m/s}$. Ile wynosi długość fali $\\lambda$ w nanometrach, jeśli jej częstotliwość to $\\nu = 5{,}0 \\cdot 10^{14}\\text{ Hz}$? (Podaj samą liczbę)",
+                unit: "nm",
+                correct: 600,
+                tolerance: 10,
+                explanation: "Ze wzoru $\\lambda = \\frac{c}{\\nu}$ otrzymujemy $\\lambda = \\frac{3{,}0 \\cdot 10^8\\text{ m/s}}{5{,}0 \\cdot 10^{14}\\text{ Hz}} = 6{,}0 \\cdot 10^{-7}\\text{ m} = 600\\text{ nm}$ (okolice pomarańczowo-żółtego)."
+            },
+            {
+                id: 6,
+                type: "single",
+                typeLabel: "Jednokrotny wybór",
+                accent: "red",
+                question: "Dlaczego „różowy” (magenta) nie występuje jako pojedyncza barwa widmowa w tęczy?",
+                options: [
+                    "Ponieważ fale o długości ok. 500 nm są pochłaniane przez ozon",
+                    "Ponieważ powstaje z pobudzenia czopków S (krótkie fale) i L (długie fale) przy słabym pobudzeniu czopków M",
+                    "Ponieważ jest to zjawisko czysto dyfrakcyjne na kroplach deszczu",
+                    "Ponieważ ludzkie oko ma tylko jeden typ czopków"
+                ],
+                correct: 1,
+                explanation: "W widmie nie ma jednej długości fali, która silnie pobudza jednocześnie czopki S (niebieskie) i L (czerwone) bez silnego sygnału M. Róż/magenta to barwa pozawidmowa tworzona przez układ wzrokowy."
+            },
+            {
+                id: 7,
+                type: "tf",
+                typeLabel: "Prawda / Fałsz",
+                accent: "blue",
+                question: "Prawda czy fałsz: Zjawisko metamerii polega na tym, że różne rozkłady widmowe światła mogą wywołać u człowieka wrażenie identycznej barwy.",
+                options: [
+                    "Prawda",
+                    "Fałsz"
+                ],
+                correct: 0,
+                explanation: "Prawda. Ponieważ oko ma trzy typy czopków, różne mieszaniny długości fal mogą dać ten sam trójkąt pobudzeń $(S, M, L)$ — np. ekran łączący czerwień i zieleń wywołuje wrażenie żółci podobnie jak monochromatyczne światło 580 nm."
+            },
+            {
+                id: 8,
+                type: "single",
+                typeLabel: "Jednokrotny wybór",
+                accent: "yellow",
+                question: "Co zachodzi z bardzo cienką błonką mydlaną tuż przed pęknięciem (grubość znacznie mniejsza od $\\lambda$), gdy wygląda na ciemną/czarną?",
+                options: [
+                    "Zachodzi całkowite odbicie wewnętrzne wszystkich barw",
+                    "Różnica dróg optycznych jest bliska zeru, a zmiana fazy o $\\pi$ na granicy ośrodków prowadzi do wygaszania w odbiciu",
+                    "Błonka zaczyna emitować promieniowanie rentgenowskie",
+                    "Współczynnik załamania spada poniżej 1"
+                ],
+                correct: 1,
+                explanation: "Gdy grubość warstwy dąży do zera, fale odbite od górnej i dolnej granicy mają niemal taką samą drogę, ale przesunięcie fazowe o $\\pi$ przy odbiciu od ośrodka optycznie gęstszego powoduje interferencję destruktywną."
+            },
+            {
+                id: 9,
+                type: "multiple",
+                typeLabel: "Wielokrotny wybór",
+                accent: "red",
+                question: "Które zjawiska wynikają wprost z barw strukturalnych lub interferencji/dyspersji, a nie ze zwykłego barwnika?",
+                options: [
+                    "Metaliczny błękit skrzydeł motyla Morpho",
+                    "Kolorowe refleksy na bańce mydlanej lub plamie oleju",
+                    "Rozszczepienie światła białego w pryzmacie",
+                    "Zwykła czerwona farba na ścianie działająca przez absorpcję"
+                ],
+                correct: [0, 1, 2],
+                explanation: "Skrzydła motyla Morpho i cienkie błonki zawdzięczają barwy nanostrukturom i interferencji, a pryzmat rozszczepia światło dzięki dyspersji. Zwykła farba działa głównie przez selektywną absorpcję."
+            },
+            {
+                id: 10,
+                type: "single",
+                typeLabel: "Jednokrotny wybór",
+                accent: "blue",
+                question: "Czym jest ciemne pasmo Aleksandra obserwowane między tęczą główną a tęczą wtórną?",
+                options: [
+                    "Cieniem rzucanym przez chmurę burzową na ziemię",
+                    "Obszarem kątowym (ok. 42°–50°), w którym krople wody nie kierują światła odbitego wewnętrznie w stronę obserwatora",
+                    "Miejscem, gdzie światło przestaje ulegać załamaniu",
+                    "Pasmem podczerwieni widocznym tylko przez teleskop"
+                ],
+                correct: 1,
+                explanation: "Tęcza główna pojawia się w okolicach 40°–42° (jedno odbicie wewnętrzne), a wtórna ok. 50°–53° (dwa odbicia). Pomiędzy nimi leży ciemniejszy obszar pozbawiony tego światła rozproszonego."
+            },
+            {
+                id: 11,
+                type: "numeric",
+                typeLabel: "Wartość liczbowa",
+                accent: "yellow",
+                question: "W prawie załamania Snella: $n_1 \\sin\\theta_1 = n_2 \\sin\\theta_2$. Jeśli $n_1 = 1{,}0$, $\\theta_1 = 30^\\circ$ ($\\sin 30^\\circ = 0{,}5$) oraz $n_2 = 1{,}5$, ile wynosi $\\sin\\theta_2$? (Wpisz ułamek dziesiętny, np. 0.33)",
+                unit: "",
+                correct: 0.333,
+                tolerance: 0.02,
+                explanation: "$\\sin\\theta_2 = \\frac{n_1 \\sin\\theta_1}{n_2} = \\frac{1{,}0 \\cdot 0{,}5}{1{,}5} = \\frac{1}{3} \\approx 0{,}33$."
+            },
+            {
+                id: 12,
+                type: "single",
+                typeLabel: "Jednokrotny wybór",
+                accent: "red",
+                question: "Dlaczego na Marsie zachody Słońca bywają niebieskawe wokół tarczy Słońca, w przeciwieństwie do ziemskich czerwonych zachodów?",
+                options: [
+                    "Bo Mars jest bliżej Słońca niż Ziemia",
+                    "Bo drobny pył tlenku żelaza w atmosferze Marsa rozprasza światło czerwone szerzej na boki, a w przód wokół Słońca przepuszcza głównie światło niebieskie",
+                    "Bo na Marsie nie ma żadnej atmosfery",
+                    "Bo światło niebieskie ma mniejszą prędkość w próżni"
+                ],
+                correct: 1,
+                explanation: "Na Marsie pył o odpowiednim rozmiarze silniej rozprasza fale dłuższe na boki (stąd rdzawe niebo), natomiast w kierunku do przodu wokół tarczy zachodzącego Słońca względnie więcej światła niebieskiego dociera do obserwatora."
+            }
+        ];
+
+        const state = {};
+        const quizContainer = document.getElementById("quizContainer");
+
+        function renderQuestions() {
+            quizContainer.innerHTML = "";
+            QUESTIONS.forEach((q) => {
+                const card = document.createElement("article");
+                card.className = "question-card";
+                card.id = `question-${q.id}`;
+
+                const header = document.createElement("div");
+                header.className = "q-header";
+                header.innerHTML = `
+                    <div class="q-accent-${q.accent}" aria-hidden="true"></div>
+                    <div class="q-num">Pytanie ${q.id} / ${QUESTIONS.length}</div>
+                    <div class="q-type">${q.typeLabel}</div>
+                `;
+
+                const body = document.createElement("div");
+                body.className = "q-body";
+
+                const qText = document.createElement("p");
+                qText.className = "q-text";
+                qText.innerHTML = q.question;
+                body.appendChild(qText);
+
+                if (q.type === "single" || q.type === "tf") {
+                    const list = document.createElement("div");
+                    list.className = "options-list";
+                    q.options.forEach((opt, idx) => {
+                        const label = document.createElement("label");
+                        label.className = "option-item";
+                        label.innerHTML = `
+                            <input type="radio" name="q${q.id}" value="${idx}">
+                            <span>${opt}</span>
+                        `;
+                        label.querySelector("input").addEventListener("change", () => {
+                            clearQuestionFeedback(q.id);
+                        });
+                        list.appendChild(label);
+                    });
+                    body.appendChild(list);
+                } else if (q.type === "multiple") {
+                    const list = document.createElement("div");
+                    list.className = "options-list";
+                    q.options.forEach((opt, idx) => {
+                        const label = document.createElement("label");
+                        label.className = "option-item";
+                        label.innerHTML = `
+                            <input type="checkbox" name="q${q.id}" value="${idx}">
+                            <span>${opt}</span>
+                        `;
+                        label.querySelector("input").addEventListener("change", () => {
+                            clearQuestionFeedback(q.id);
+                        });
+                        list.appendChild(label);
+                    });
+                    body.appendChild(list);
+                } else if (q.type === "numeric") {
+                    const box = document.createElement("div");
+                    box.className = "numeric-box";
+                    box.innerHTML = `
+                        <input type="number" step="any" class="numeric-input" id="num-q${q.id}" placeholder="Wpisz liczbę">
+                        ${q.unit ? `<span class="numeric-unit">${q.unit}</span>` : ""}
+                    `;
+                    box.querySelector("input").addEventListener("input", () => {
+                        clearQuestionFeedback(q.id);
+                    });
+                    body.appendChild(box);
+                }
+
+                const actions = document.createElement("div");
+                actions.className = "q-actions";
+                const checkBtn = document.createElement("button");
+                checkBtn.type = "button";
+                checkBtn.className = "btn";
+                checkBtn.textContent = "Sprawdź odpowiedź";
+                checkBtn.addEventListener("click", () => evaluateQuestion(q.id));
+                actions.appendChild(checkBtn);
+                body.appendChild(actions);
+
+                const feedback = document.createElement("div");
+                feedback.className = "feedback";
+                feedback.id = `feedback-${q.id}`;
+                body.appendChild(feedback);
+
+                card.appendChild(header);
+                card.appendChild(body);
+                quizContainer.appendChild(card);
+            });
+
+            if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+                window.MathJax.typesetPromise([quizContainer]);
+            }
+        }
+
+        function clearQuestionFeedback(qId) {
+            if (state[qId]) {
+                delete state[qId];
+                const fb = document.getElementById(`feedback-${qId}`);
+                fb.className = "feedback";
+                fb.innerHTML = "";
+                updateSummary();
+            }
+        }
+
+        function evaluateQuestion(qId) {
+            const q = QUESTIONS.find((item) => item.id === qId);
+            const fb = document.getElementById(`feedback-${qId}`);
+            let isCorrect = false;
+            let answered = false;
+
+            if (q.type === "single" || q.type === "tf") {
+                const selected = document.querySelector(`input[name="q${qId}"]:checked`);
+                if (selected) {
+                    answered = true;
+                    isCorrect = parseInt(selected.value, 10) === q.correct;
+                }
+            } else if (q.type === "multiple") {
+                const checked = Array.from(document.querySelectorAll(`input[name="q${qId}"]:checked`))
+                    .map((el) => parseInt(el.value, 10))
+                    .sort((a, b) => a - b);
+                if (checked.length > 0) {
+                    answered = true;
+                    const expected = [...q.correct].sort((a, b) => a - b);
+                    isCorrect = checked.length === expected.length && checked.every((v, i) => v === expected[i]);
+                }
+            } else if (q.type === "numeric") {
+                const raw = document.getElementById(`num-q${qId}`).value.trim().replace(",", ".");
+                if (raw !== "") {
+                    const num = parseFloat(raw);
+                    if (!Number.isNaN(num)) {
+                        answered = true;
+                        isCorrect = Math.abs(num - q.correct) <= q.tolerance;
+                    }
+                }
+            }
+
+            if (!answered) {
+                fb.className = "feedback wrong visible";
+                fb.innerHTML = `
+                    <div class="feedback-status">Brak odpowiedzi</div>
+                    <div>Wybierz lub wpisz odpowiedź przed sprawdzeniem pytania.</div>
+                `;
+                return;
+            }
+
+            state[qId] = isCorrect;
+            fb.className = `feedback ${isCorrect ? "correct" : "wrong"} visible`;
+            fb.innerHTML = `
+                <div class="feedback-status">${isCorrect ? "Poprawna odpowiedź" : "Niepoprawna odpowiedź"}</div>
+                <div>${q.explanation}</div>
+            `;
+
+            if (window.MathJax && typeof window.MathJax.typesetPromise === "function") {
+                window.MathJax.typesetPromise([fb]);
+            }
+            updateSummary();
+        }
+
+        function updateSummary() {
+            const checkedIds = Object.keys(state);
+            const totalChecked = checkedIds.length;
+            const correctCount = checkedIds.filter((id) => state[id] === true).length;
+            const pct = Math.round((correctCount / QUESTIONS.length) * 100);
+            const progressPct = Math.round((totalChecked / QUESTIONS.length) * 100);
+
+            document.getElementById("topScore").textContent = `Wynik: ${correctCount} / ${QUESTIONS.length}`;
+            document.getElementById("answeredCount").textContent = `Sprawdzono: ${totalChecked} z ${QUESTIONS.length} pytań`;
+            document.getElementById("percentScore").textContent = `Skuteczność: ${pct}%`;
+            document.getElementById("progressFill").style.width = `${progressPct}%`;
+            document.getElementById("summaryBadge").textContent = `Aktualny wynik: ${correctCount} / ${QUESTIONS.length} (${pct}%)`;
+
+            const summaryText = document.getElementById("summaryText");
+            if (totalChecked === 0) {
+                summaryText.textContent = "Odpowiedz na pytania powyżej i kliknij „Sprawdź wszystkie odpowiedzi”, aby zobaczyć pełny wynik.";
+            } else if (pct >= 80) {
+                summaryText.textContent = "Świetny wynik! Bardzo dobrze orientujesz się w optyce falowej, rozpraszaniu światła i percepcji barw.";
+            } else if (pct >= 50) {
+                summaryText.textContent = "Solidna baza! Przejrzyj wyjaśnienia przy błędnych odpowiedziach, aby utrwalić wzory i zjawiska.";
+            } else {
+                summaryText.textContent = "Warto wrócić do wyjaśnień pod każdym pytaniem, a następnie spróbować ponownie.";
+            }
+        }
+
+        document.getElementById("checkAllBtn").addEventListener("click", () => {
+            QUESTIONS.forEach((q) => evaluateQuestion(q.id));
+        });
+
+        document.getElementById("resetQuizBtn").addEventListener("click", () => {
+            Object.keys(state).forEach((k) => delete state[k]);
+            renderQuestions();
+            updateSummary();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+
+        renderQuestions();
+        updateSummary();
+    </script>
+</body>
+</html>
